@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mappa servizi IA | Mediamorfosi</title>
+<meta name="description" content="Confronto interattivo e aggiornato dei servizi di Claude, ChatGPT e Gemini: cosa fa ciascuno, cosa è disponibile in Italia e quale usare per ogni attività.">
+<meta property="og:title" content="Claude, ChatGPT e Gemini: chi fa cosa">
+<meta property="og:description" content="La mappa interattiva di Mediamorfosi per scegliere l'assistente IA giusto per ogni attività.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://ia.mediamorfosi.com/">
+<style>
+/* VOICE work: comparison table for daily use, newspaper graphics desk
+   IDEA a printed comparison grid from a buyer's guide, rows of needs, three columns of tools
+   PICTURE the matrix itself, coloured availability marks, with a vermilion summary band on top
+   COLOUR white ground, black ink, vermilion #ff4a1c band; amber for limited, grey for missing
+   TYPE Sofia Sans Condensed 800 + Instrument Sans
+   LAYOUT band with title and three tallies; controls; matrix label + 3 columns; phone: cards */
+:root{--disp:"Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;--txt:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f3eeeb);--mute:light-dark(#5d5754,#b3aaa5);--line:light-dark(#e3dedb,#2d2522);--soft:light-dark(#f6f3f1,#1c1512);--red:#ff4a1c;--redink:light-dark(#c2300c,#ff7a55);--ok:light-dark(#127a46,#4fd08a);--lim:light-dark(#a96200,#f0a640);--no:light-dark(#8f8986,#6f6662)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--txt);overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--red);color:#120d0b}
+.top h1{font:800 clamp(34px,5vw,52px)/1.05 var(--disp);letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance;max-width:16ch}
+.top p{margin:0;max-width:62ch;font-size:16px}
+.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:24px;background:#120d0b;border:2px solid #120d0b}
+.tally button{all:unset;cursor:pointer;background:var(--red);padding:14px 16px;display:block}
+.tally button:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.tally button[aria-pressed=true]{background:#120d0b;color:var(--red)}
+.tally b{display:block;font:800 22px/1.1 var(--disp)}
+.tally span{font-size:14px}
+.tally .n{font:800 clamp(30px,4vw,44px)/1 var(--disp);display:block;margin-top:6px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:20px;padding-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 15px var(--txt);min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:22px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,select:focus-visible,input:focus-visible,.cell:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=search],select{font:16px var(--txt);min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=search]{flex:1 1 220px}
+select{flex:1 1 260px;max-width:420px}
+.tog{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px;cursor:pointer;white-space:nowrap}
+.tog input{width:20px;height:20px;accent-color:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);padding-bottom:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.d-ok{background:var(--ok)}.d-lim{background:var(--lim)}.d-no{background:var(--no)}
+.grid{border-top:2px solid var(--ink)}
+.hd,.row{display:grid;grid-template-columns:minmax(150px,1.1fr) repeat(3,minmax(0,2fr));border-bottom:1px solid var(--line)}
+.hd{position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:2px solid var(--ink)}
+.hd div{padding:10px 12px;font:800 20px/1.1 var(--disp)}
+.hd div:first-child{font:600 14px var(--txt);color:var(--mute);align-self:end}
+.lab{padding:12px;border-right:1px solid var(--line)}
+.lab b{display:block;font-weight:600;line-height:1.25}
+.lab small{color:var(--mute);font-size:13px}
+.cell{padding:12px;cursor:pointer;border-right:1px solid var(--line);background:none;text-align:left;font:inherit;color:inherit;border-top:0;border-bottom:0;border-left:0}
+.cell:last-child{border-right:0}
+.cell:hover{background:var(--soft)}
+.cell .t{font-weight:600;line-height:1.3;display:block}
+.cell .s{font-size:14px;color:var(--mute);display:block;margin-top:2px;line-height:1.4}
+.cell .tag{font-size:13px;display:inline-block;margin-top:6px;color:var(--lim);font-weight:500}
+.cell.no .t{color:var(--no)}
+.cell.sel{background:var(--soft);box-shadow:inset 0 -3px 0 var(--red)}
+.row.hit .lab{background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.row.hit .lab b::after{content:" · consigliato";color:var(--redink);font-weight:500;font-size:14px}
+.dim{opacity:.32}
+.focus0 .cell[data-c="1"],.focus0 .cell[data-c="2"],.focus1 .cell[data-c="0"],.focus1 .cell[data-c="2"],.focus2 .cell[data-c="0"],.focus2 .cell[data-c="1"]{opacity:.35}
+.det{grid-column:1/-1;background:var(--soft);padding:16px 12px 18px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px}
+.det h3{margin:0 0 4px;font:800 24px/1.1 var(--disp)}
+.det p{margin:6px 0;max-width:68ch}
+.det .k{font-size:14px;color:var(--mute);margin:0}
+.det .use{border-left:3px solid var(--red);padding-left:12px}
+.det .use b{display:block;font-size:14px}
+.empty{padding:28px 12px;color:var(--mute)}
+.foot{color:var(--mute);font-size:14px;border-top:1px solid var(--line);margin-top:8px;padding-top:14px}
+.foot p{margin:0 0 6px;max-width:90ch}
+.foot a{color:var(--redink)}
+@media(max-width:760px){
+.hd{display:none}
+.row{grid-template-columns:minmax(0,1fr);padding:6px 0 10px}
+.lab{border-right:0;padding:10px 4px 4px}
+.cell{border-right:0;border-top:1px solid var(--line);padding:10px 4px;display:grid;grid-template-columns:92px minmax(0,1fr);gap:2px 10px}
+.cell::before{content:attr(data-tool);grid-row:1/4;font:800 17px/1.3 var(--disp)}
+.det{grid-template-columns:minmax(0,1fr);padding:14px 8px}
+.tally .n{font-size:30px}
+.tally button{padding:12px 10px}
+.tally b{font-size:19px}
+}
+@media(prefers-reduced-motion:no-preference){.det{animation:op .25s ease-out}@keyframes op{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}}
+
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(5vw,16px);background:#120d0b;color:#fff}
+.nav a{color:#fff;text-decoration:none}
+.brand{font:800 22px/1 var(--disp);letter-spacing:-.01em}
+.nav .cta{background:var(--red);color:#120d0b;font-weight:600;padding:10px 16px;border-radius:22px;min-height:44px;display:inline-flex;align-items:center}
+.upd{display:inline-block;margin-top:14px;font-size:14px;font-weight:600;background:#120d0b;color:var(--red);padding:4px 10px;border-radius:4px}
+.news{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.news li{border-top:2px solid var(--ink);padding-top:8px}
+.news time{font-size:14px;color:var(--mute);white-space:nowrap}
+.news b{display:block;font:800 18px/1.2 var(--disp)}
+h2{font:800 clamp(26px,3vw,34px)/1.1 var(--disp);margin:0 0 14px;letter-spacing:-.01em}
+.call{background:#120d0b;color:#f3eeeb}
+.call .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:center}
+.call p{max-width:60ch;margin:0}
+.call a{justify-self:start;background:var(--red);color:#120d0b;font-weight:600;padding:14px 22px;border-radius:26px;text-decoration:none}
+.sitefoot{font-size:14px;color:var(--mute);padding:20px max(5vw,16px);border-top:1px solid var(--line)}
+@media(max-width:760px){.call .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="https://mediamorfosi.com/">Mediamorfosi</a><a class="cta" href="https://mediamorfosi.com/">Parliamo dei tuoi processi</a></nav>
+<header class="band top"><div class="wrap">
+<h1>Claude, ChatGPT e Gemini: chi fa cosa</h1>
+<p>Una riga per ogni bisogno, una colonna per ogni assistente. Tocca una casella per il dettaglio e il consiglio d'uso; tocca un nome qui sotto per mettere in evidenza la sua colonna.</p>
+<span class="upd" id="upd"></span>
+<div class="tally" id="tally"></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<div class="ctrl"><div class="chips" id="chips"></div></div>
+<div class="ctrl" style="padding-top:0">
+<input type="search" id="q" placeholder="Cerca: slide, video, email, agente…" aria-label="Cerca un servizio">
+<select id="need" aria-label="Di cosa ho bisogno"><option value="">Di cosa ho bisogno?</option></select>
+<label class="tog"><input type="checkbox" id="it"> Solo usabile in Italia</label>
+</div>
+<div class="legend">
+<span><i class="dot d-ok"></i>Disponibile (anche in Italia)</span>
+<span><i class="dot d-lim"></i>Limitato: solo USA, beta o piani alti</span>
+<span><i class="dot d-no"></i>Non presente</span>
+</div>
+<div class="grid" id="grid"></div>
+</div></main>
+
+<section class="band" style="padding-top:8px"><div class="wrap">
+<h2>Ultime novità</h2>
+<ul class="news" id="news"></ul>
+</div></section>
+
+<section class="band call"><div class="wrap">
+<div><h2>Quale IA serve davvero alla tua azienda?</h2>
+<p>Gli strumenti contano meno dei processi. In una call di mezz'ora guardiamo insieme le attività ripetitive della tua azienda, come inserimento dati, risposte standard, report e confronto di documenti, e vediamo dove l'IA può aiutare le persone a lavorare meglio e più in fretta.</p></div>
+<a href="https://mediamorfosi.com/">Prenota una call</a>
+</div></section>
+
+<div class="band"><div class="wrap foot">
+<p>La mappa viene verificata ogni due giorni sulle note di rilascio ufficiali. Disponibilità e piani cambiano spesso: prima di un uso importante controlla sul sito del fornitore.</p>
+<p>Fonti: <a href="https://support.claude.com/en/articles/12138966">note di rilascio Claude</a>, <a href="https://help.openai.com/en/articles/6825453-chatgpt-release-notes">note di rilascio ChatGPT</a>, <a href="https://gemini.google/gemini-drops/">Gemini Drops</a>. Claude, ChatGPT e Gemini sono marchi dei rispettivi proprietari; questa pagina non è affiliata a nessuno di loro.</p>
+</div></div>
+<footer class="sitefoot">Mediamorfosi · HEXAGON srls unipersonale · Via Giovanni Gutenberg, 68 · 00134 Roma (RM)</footer>
+
+<script src="dati.js"></script>
+<script>
+{
+const {AGGIORNATO,NOVITA,TOOLS,CATS,R,NEEDS}=window.MAPPA;
+const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"});
+document.getElementById("upd").textContent="Aggiornata al "+fmt(AGGIORNATO);
+document.getElementById("news").innerHTML=NOVITA.slice(0,8).map(n=>`<li><time datetime="${n.d}">${fmt(n.d)}</time><b>${String(n.tool).replace(/[&<>"']/g,"")}</b>${String(n.t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}</li>`).join("");
+const $=id=>document.getElementById(id);
+const S={cat:"all",q:"",need:"",it:false,focus:-1,sel:null};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stLab={ok:"Disponibile",lim:"Limitato",no:"Non presente"};
+$("chips").innerHTML=CATS.map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${k==="all"}">${v}</button>`).join("");
+$("need").innerHTML+=NEEDS.map(([v,k])=>`<option value="${k}">${esc(v)}</option>`).join("");
+const tally=()=>{$("tally").innerHTML=TOOLS.map((t,i)=>{const ok=R.filter(r=>r.c[i].st==="ok").length;return `<button data-i="${i}" aria-pressed="${S.focus===i}"><b>${t}</b><span class="n">${ok}<small style="font-size:.5em"> / ${R.length}</small></span><span>funzioni usabili in Italia</span></button>`}).join("")};
+const render=()=>{
+const q=S.q.trim().toLowerCase();
+let rows=R.filter(r=>(S.cat==="all"||r.cat===S.cat));
+if(q)rows=rows.filter(r=>[r.l,r.h,...r.c.flatMap(c=>[c.t,c.s,c.d])].join(" ").toLowerCase().includes(q));
+const g=$("grid");g.className="grid"+(S.focus>=0?" focus"+S.focus:"");
+if(!rows.length){g.innerHTML=`<div class="empty">Nessun servizio corrisponde. Prova un'altra parola o la categoria Tutte.</div>`;return}
+g.innerHTML=`<div class="hd"><div>Bisogno</div>${TOOLS.map(t=>`<div>${t}</div>`).join("")}</div>`+rows.map(r=>{
+const cells=r.c.map((c,i)=>{const dim=S.it&&c.st!=="ok"?" dim":"";const sel=S.sel&&S.sel[0]===r.id&&S.sel[1]===i?" sel":"";
+return `<button class="cell ${c.st}${dim}${sel}" data-r="${r.id}" data-c="${i}" data-tool="${TOOLS[i]}" aria-expanded="${!!sel}"><span class="t"><i class="dot d-${c.st}"></i>${esc(c.t)}</span><span class="s">${esc(c.s)}</span>${c.n?`<span class="tag">${esc(c.n)}</span>`:""}</button>`}).join("");
+let det="";
+if(S.sel&&S.sel[0]===r.id){const i=S.sel[1],c=r.c[i];det=`<div class="det"><div><p class="k">${TOOLS[i]} · ${r.l} · ${stLab[c.st]}${c.n?" · "+esc(c.n):""}</p><h3>${esc(c.t)}</h3><p>${esc(c.d)}</p></div><div class="use"><b>Quale usare per questo bisogno</b><p>${esc(r.use)}</p></div></div>`}
+return `<div class="row${S.need===r.id?" hit":""}" id="r-${r.id}"><div class="lab"><b>${esc(r.l)}</b><small>${esc(r.h)}</small></div>${cells}${det}</div>`}).join("");
+};
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.cat=b.dataset.k;for(const c of $("chips").children)c.setAttribute("aria-pressed",c===b);render()});
+$("q").addEventListener("input",e=>{S.q=e.target.value;render()});
+$("it").addEventListener("change",e=>{S.it=e.target.checked;render()});
+$("need").addEventListener("change",e=>{S.need=e.target.value;if(S.need){S.cat="all";S.q="";$("q").value="";for(const c of $("chips").children)c.setAttribute("aria-pressed",c.dataset.k==="all");const r=R.find(x=>x.id===S.need);const best=r.c.findIndex(c=>c.st==="ok");S.sel=[S.need,best<0?0:best]}render();if(S.need){const el=$("r-"+S.need);if(el)el.scrollIntoView({block:"center",behavior:"smooth"})}});
+$("tally").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;S.focus=S.focus===i?-1:i;tally();render()});
+$("grid").addEventListener("click",e=>{const b=e.target.closest(".cell");if(!b)return;const k=[b.dataset.r,+b.dataset.c];S.sel=S.sel&&S.sel[0]===k[0]&&S.sel[1]===k[1]?null:k;render();const nb=document.querySelector(`.cell[data-r="${k[0]}"][data-c="${k[1]}"]`);if(nb)nb.focus()});
+S.sel=["proattivo",0];
+tally();render();
+
+}
+</script>
+</body>
+</html>
